@@ -1,0 +1,17 @@
+{
+    "name": "सङ्क्षेपरामायणम् - Saṅkṣēpa Rāmāyaṇam",
+    "short_name": "Rāmāyaṇam",
+    "description": "Sanskrit e-learning tool for studying Sankshepa Ramayanam",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#F5F7FA",
+    "theme_color": "#1565C0",
+    "orientation": "any",
+    "icons": [
+        {
+            "src": "pix/sansthanlogo.jpg",
+            "sizes": "192x192",
+            "type": "image/jpeg"
+        }
+    ]
+}

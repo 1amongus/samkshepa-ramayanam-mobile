@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1565C0">
+    <title>सङ्क्षेपरामायणम् | Mobile</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1565C0;
+            --primary-dark: #0D47A1;
+            --primary-light: #42A5F5;
+            --accent: #FF8F00;
+            --bg: #F5F7FA;
+            --surface: #FFFFFF;
+            --text: #1A1A2E;
+            --text-sec: #5A5A7A;
+            --border: #E0E4E8;
+            --radius: 12px;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            padding-top: var(--safe-top);
+            padding-bottom: var(--safe-bottom);
+        }
+
+        /* Header - compact for mobile */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        .header-logo img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .header-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .header-title {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-subtitle {
+            font-size: 0.65rem;
+            opacity: 0.75;
+        }
+
+        .menu-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Part Selector - horizontal scroll */
+        .part-bar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            flex-shrink: 0;
+            scrollbar-width: none;
+        }
+        .part-bar::-webkit-scrollbar { display: none; }
+
+        .part-label {
+            font-size: 0.7rem;
+            color: var(--text-sec);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            margin-right: 4px;
+        }
+
+        .part-btn {
+            min-width: 36px;
+            height: 36px;
+            border-radius: 18px;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .part-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(21,101,192,0.3);
+        }
+
+        /* View Toggle Tabs */
+        .view-tabs {
+            display: flex;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .view-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-sec);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .view-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .view-tab-icon { font-size: 1rem; }
+
+        /* Content Panels */
+        .content {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .view-panel {
+            position: absolute;
+            inset: 0;
+            display: none;
+            overflow: hidden;
+        }
+
+        .view-panel.active { display: flex; flex-direction: column; }
+
+        .view-panel iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+        }
+
+        /* Home panel */
+        .home-panel {
+            padding: 24px 16px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .home-hero {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .home-hero h1 {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+
+        .home-hero p {
+            font-size: 0.85rem;
+            color: var(--text-sec);
+            line-height: 1.5;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .feature-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .feature-item .icon { font-size: 1.4rem; margin-bottom: 6px; }
+        .feature-item h4 { font-family: 'Noto Sans Devanagari'; font-size: 0.8rem; color: var(--primary); margin-bottom: 2px; }
+        .feature-item p { font-size: 0.65rem; color: var(--text-sec); }
+
+        .start-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(21,101,192,0.3);
+        }
+
+        /* Help panel */
+        .help-content {
+            padding: 16px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .help-content h3 {
+            color: var(--primary);
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+
+        .help-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .help-section h4 { color: var(--primary); font-size: 0.85rem; margin-bottom: 8px; }
+        .help-section p, .help-section li { font-size: 0.8rem; color: var(--text-sec); line-height: 1.6; }
+        .help-section ul { padding-left: 18px; }
+
+        .color-legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-sec);
+        }
+
+        .color-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            border: 1px solid rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        /* Drawer overlay for settings */
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .drawer-overlay.open { display: block; opacity: 1; }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100%;
+            background: var(--surface);
+            z-index: 201;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -4px 0 16px rgba(0,0,0,0.1);
+        }
+        .drawer.open { right: 0; }
+
+        .drawer-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .drawer-header h3 { font-size: 0.95rem; color: var(--primary); }
+
+        .drawer-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .drawer-section { margin-bottom: 20px; }
+        .drawer-section h4 { font-size: 0.8rem; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+
+        .row-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .row-toggle-label { font-size: 0.85rem; }
+        .row-toggle-desc { font-size: 0.7rem; color: var(--text-sec); }
+
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            border-radius: 12px;
+            background: #ccc;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch.on { background: var(--primary); }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            transition: left 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch.on::after { left: 22px; }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: calc(20px + var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            z-index: 300;
+            transition: transform 0.3s;
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* Landscape mode tweaks */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .header { padding: 6px 12px; }
+            .header-title { font-size: 0.9rem; }
+            .part-bar { padding: 4px 12px; }
+            .part-btn { min-width: 30px; height: 30px; font-size: 0.75rem; }
+            .view-tabs { display: none; }
+            .view-panel.active { display: flex; }
+        }
+
+        /* Tablet */
+        @media (min-width: 768px) {
+            .header-title { font-size: 1.3rem; }
+            .part-btn { min-width: 42px; height: 42px; }
+            .view-tab { font-size: 0.9rem; }
+            .feature-grid { grid-template-columns: 1fr 1fr 1fr 1fr; }
+        }
+
+        /* Desktop fallback - split view */
+        @media (min-width: 1024px) {
+            .content { display: flex; }
+            #panel-sloka, #panel-analysis {
+                position: relative;
+                flex: 1;
+                display: flex !important;
+                flex-direction: column;
+            }
+            #panel-sloka { max-width: 35%; border-right: 1px solid var(--border); }
+            .view-tabs { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <div class="header-logo">
+                <img src="pix/sansthanlogo.jpg" alt="Logo">
+            </div>
+            <div class="header-text">
+                <div class="header-title">सङ्क्षेपरामायणम्</div>
+                <div class="header-subtitle">Saṅkṣēpa Rāmāyaṇam — Mobile</div>
+            </div>
+            <button class="menu-btn" onclick="toggleDrawer()" aria-label="Settings">⚙️</button>
+        </header>
+
+        <div class="part-bar">
+            <span class="part-label">Part</span>
+            <button class="part-btn active" onclick="loadPart(1)" id="p1">1</button>
+            <button class="part-btn" onclick="loadPart(2)" id="p2">2</button>
+            <button class="part-btn" onclick="loadPart(3)" id="p3">3</button>
+            <button class="part-btn" onclick="loadPart(4)" id="p4">4</button>
+            <button class="part-btn" onclick="loadPart(5)" id="p5">5</button>
+            <button class="part-btn" onclick="loadPart(6)" id="p6">6</button>
+            <button class="part-btn" onclick="loadPart(7)" id="p7">7</button>
+            <button class="part-btn" onclick="loadPart(8)" id="p8">8</button>
+            <button class="part-btn" onclick="loadPart(9)" id="p9">9</button>
+        </div>
+
+        <div class="view-tabs">
+            <div class="view-tab active" onclick="switchView('sloka')" id="vtab-sloka">
+                <span class="view-tab-icon">📜</span> Śloka
+            </div>
+            <div class="view-tab" onclick="switchView('analysis')" id="vtab-analysis">
+                <span class="view-tab-icon">🔍</span> Analysis
+            </div>
+            <div class="view-tab" onclick="switchView('home')" id="vtab-home">
+                <span class="view-tab-icon">🏠</span> Home
+            </div>
+            <div class="view-tab" onclick="switchView('help')" id="vtab-help">
+                <span class="view-tab-icon">❓</span> Help
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Sloka Panel -->
+            <div class="view-panel active" id="panel-sloka">
+                <iframe id="slokaFrame" src="sloka_infrm.htm" title="Śloka text"></iframe>
+            </div>
+
+            <!-- Analysis Panel -->
+            <div class="view-panel" id="panel-analysis">
+                <iframe id="analysisFrame" src="anusaaraka/1.html" title="Word analysis"></iframe>
+            </div>
+
+            <!-- Home Panel -->
+            <div class="view-panel" id="panel-home">
+                <div class="home-panel">
+                    <div class="home-hero">
+                        <h1>सङ्क्षेपरामायणम्</h1>
+                        <p>Summary of Rāmāyaṇa — Bālakāṇḍa, First Sarga<br>100 Ślokas with multilingual analysis</p>
+                    </div>
+                    <div class="feature-grid">
+                        <div class="feature-item">
+                            <div class="icon">📜</div>
+                            <h4>पदपाठः</h4>
+                            <p>Original text</p>
+                        </div>
+                        <div class="feature-item">
+                            <div class="icon">🔍</div>
+                            <h4>विश्लेषणम्</h4>
+                            <p>Word analysis</p>
+                        </div>
+                        <div class="feature-item">
+                            <div class="icon">🔗</div>
+                            <h4>समासः</h4>
+                            <p>Compounds</p>
+                        </div>
+                        <div class="feature-item">
+                            <div class="icon">📐</div>
+                            <h4>कारकम्</h4>
+                            <p>Syntax</p>
+                        </div>
+                    </div>
+                    <button class="start-btn" onclick="switchView('sloka')">📖 Start Reading</button>
+                </div>
+            </div>
+
+            <!-- Help Panel -->
+            <div class="view-panel" id="panel-help">
+                <div class="help-content">
+                    <h3>Help & Guide</h3>
+                    <div class="help-section">
+                        <h4>Navigation</h4>
+                        <ul>
+                            <li>Tap <strong>Part buttons</strong> (1-9) to navigate sections</li>
+                            <li>Switch between <strong>Śloka</strong> and <strong>Analysis</strong> tabs</li>
+                            <li>Swipe left/right in landscape for quick switching</li>
+                            <li>Use ⚙️ menu to toggle analysis rows</li>
+                        </ul>
+                    </div>
+                    <div class="help-section">
+                        <h4>Analysis Rows</h4>
+                        <ul>
+                            <li><strong>A</strong> — पदपाठः (Original text)</li>
+                            <li><strong>B</strong> — संस्कृतम् (Sandhi-split)</li>
+                            <li><strong>C</strong> — विभक्तिः (POS/Vibhakti)</li>
+                            <li><strong>D</strong> — शब्दविश्लेषणम् (Morphology)</li>
+                            <li><strong>E</strong> — हिन्दी-विभक्तिः (Hindi markers)</li>
+                            <li><strong>F</strong> — हिन्दी अर्थ (Hindi meaning)</li>
+                            <li><strong>G</strong> — English Meaning</li>
+                        </ul>
+                    </div>
+                    <div class="help-section">
+                        <h4>Color Legend</h4>
+                        <div class="color-legend">
+                            <div class="color-item"><div class="color-swatch" style="background:#E3F2FD"></div> A - Subject</div>
+                            <div class="color-item"><div class="color-swatch" style="background:#E8F5E9"></div> B - Verb</div>
+                            <div class="color-item"><div class="color-swatch" style="background:#FFF3E0"></div> C - Object</div>
+                            <div class="color-item"><div class="color-swatch" style="background:#FFFDE7"></div> D - Qualifier</div>
+                            <div class="color-item"><div class="color-swatch" style="background:#E8EAF6"></div> E - Instrument</div>
+                            <div class="color-item"><div class="color-swatch" style="background:#FCE4EC"></div> F - Location</div>
+                        </div>
+                    </div>
+                    <div class="help-section">
+                        <h4>Tooltips (Touch)</h4>
+                        <p>Tap colored compound words to see <strong>समास</strong> (compound) diagrams. Tap sentence numbers for <strong>कारक</strong> (syntax) diagrams. Tap anywhere else to dismiss.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Drawer -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <h3>Settings</h3>
+            <button class="drawer-close" onclick="toggleDrawer()">✕</button>
+        </div>
+        <div class="drawer-body">
+            <div class="drawer-section">
+                <h4>Visible Rows</h4>
+                <div class="row-toggle" data-row="A">
+                    <div><div class="row-toggle-label">Row A</div><div class="row-toggle-desc">पदपाठः (Original)</div></div>
+                    <div class="toggle-switch on" onclick="toggleRow('A', this)"></div>
+                </div>
+                <div class="row-toggle" data-row="B">
+                    <div><div class="row-toggle-label">Row B</div><div class="row-toggle-desc">संस्कृतम् (Sandhi-split)</div></div>
+                    <div class="toggle-switch on" onclick="toggleRow('B', this)"></div>
+                </div>
+                <div class="row-toggle" data-row="C">
+                    <div><div class="row-toggle-label">Row C</div><div class="row-toggle-desc">विभक्तिः (POS)</div></div>
+                    <div class="toggle-switch on" onclick="toggleRow('C', this)"></div>
+                </div>
+                <div class="row-toggle" data-row="D">
+                    <div><div class="row-toggle-label">Row D</div><div class="row-toggle-desc">शब्दविश्लेषणम् (Morphology)</div></div>
+                    <div class="toggle-switch on" onclick="toggleRow('D', this)"></div>
+                </div>
+                <div class="row-toggle" data-row="E">
+                    <div><div class="row-toggle-label">Row E</div><div class="row-toggle-desc">हिन्दी-विभक्तिः</div></div>
+                    <div class="toggle-switch on" onclick="toggleRow('E', this)"></div>
+                </div>
+                <div class="row-toggle" data-row="F">
+                    <div><div class="row-toggle-label">Row F</div><div class="row-toggle-desc">हिन्दी अर्थ (Hindi meaning)</div></div>
+                    <div class="toggle-switch on" onclick="toggleRow('F', this)"></div>
+                </div>
+                <div class="row-toggle" data-row="G">
+                    <div><div class="row-toggle-label">Row G</div><div class="row-toggle-desc">English</div></div>
+                    <div class="toggle-switch on" onclick="toggleRow('G', this)"></div>
+                </div>
+            </div>
+            <div class="drawer-section">
+                <h4>About</h4>
+                <p style="font-size:0.8rem; color:var(--text-sec); line-height:1.5;">
+                    Published by Rashtriya Sanskrit Sansthan, New Delhi.<br>
+                    Interface by Dept. of Sanskrit Studies, University of Hyderabad.<br>
+                    Guidance: Amba Kulkarni<br><br>
+                    <a href="COPYING.txt" style="color:var(--primary);">GNU GPL v2 License</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+    // State
+    var currentPart = 1;
+    var currentView = 'sloka';
+    var rowVisibility = { A: true, B: true, C: true, D: true, E: true, F: true, G: true };
+
+    var slokaFiles = [
+        'sloka_infrm.htm', 'sloka2_infrm.html', 'sloka3_infrm.html',
+        'sloka4_infrm.html', 'sloka5_infrm.html', 'sloka6_infrm.html',
+        'sloka7_infrm.html', 'sloka8_infrm.html', 'sloka9_infrm.html'
+    ];
+
+    // Load a part
+    function loadPart(n) {
+        currentPart = n;
+        document.getElementById('slokaFrame').src = slokaFiles[n - 1];
+        document.getElementById('analysisFrame').src = 'anusaaraka/' + n + '.html';
+
+        // Update buttons
+        for (var i = 1; i <= 9; i++) {
+            document.getElementById('p' + i).className = (i === n) ? 'part-btn active' : 'part-btn';
+        }
+
+        // Auto-switch to sloka view on mobile
+        if (window.innerWidth < 1024) {
+            switchView('sloka');
+        }
+
+        showToast('Part ' + n + ' loaded');
+    }
+
+    // Switch view tabs
+    function switchView(view) {
+        currentView = view;
+        var panels = document.querySelectorAll('.view-panel');
+        var tabs = document.querySelectorAll('.view-tab');
+
+        panels.forEach(function(p) { p.classList.remove('active'); });
+        tabs.forEach(function(t) { t.classList.remove('active'); });
+
+        document.getElementById('panel-' + view).classList.add('active');
+        var vtab = document.getElementById('vtab-' + view);
+        if (vtab) vtab.classList.add('active');
+    }
+
+    // Drawer
+    function toggleDrawer() {
+        document.getElementById('drawer').classList.toggle('open');
+        document.getElementById('drawerOverlay').classList.toggle('open');
+    }
+
+    // Row toggle - communicates with analysis iframe
+    function toggleRow(row, el) {
+        rowVisibility[row] = !rowVisibility[row];
+        el.classList.toggle('on');
+
+        var iframe = document.getElementById('analysisFrame');
+        try {
+            var iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            var rowNum = row.charCodeAt(0) - 64; // A=1, B=2, etc.
+            var rows = iframeDoc.querySelectorAll('tr.row' + rowNum);
+            rows.forEach(function(r) {
+                r.style.display = rowVisibility[row] ? '' : 'none';
+            });
+        } catch(e) {
+            // Cross-origin or not loaded yet
+            showToast('Reload analysis to apply');
+        }
+    }
+
+    // Toast
+    function showToast(msg) {
+        var toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 1500);
+    }
+
+    // Swipe detection for view switching
+    var touchStartX = 0;
+    var touchEndX = 0;
+
+    document.addEventListener('touchstart', function(e) {
+        touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', function(e) {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+    }, { passive: true });
+
+    function handleSwipe() {
+        var diff = touchStartX - touchEndX;
+        if (Math.abs(diff) < 80) return; // minimum swipe distance
+
+        if (window.innerWidth >= 1024) return; // only on mobile
+
+        var views = ['sloka', 'analysis'];
+        var idx = views.indexOf(currentView);
+        if (idx === -1) return;
+
+        if (diff > 0 && idx < views.length - 1) {
+            // Swipe left - next view
+            switchView(views[idx + 1]);
+        } else if (diff < 0 && idx > 0) {
+            // Swipe right - prev view
+            switchView(views[idx - 1]);
+        }
+    }
+
+    // Apply row visibility when analysis iframe loads
+    document.getElementById('analysisFrame').addEventListener('load', function() {
+        try {
+            var iframeDoc = this.contentDocument || this.contentWindow.document;
+            for (var row in rowVisibility) {
+                if (!rowVisibility[row]) {
+                    var rowNum = row.charCodeAt(0) - 64;
+                    var rows = iframeDoc.querySelectorAll('tr.row' + rowNum);
+                    rows.forEach(function(r) { r.style.display = 'none'; });
+                }
+            }
+        } catch(e) {}
+    });
+
+    // Service worker registration
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(function() {});
+    }
+    </script>
+</body>
+</html>

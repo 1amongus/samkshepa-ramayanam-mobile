@@ -1,0 +1,82 @@
+/* sloka-modern.css - Mobile-optimized styles for sloka pages */
+
+body {
+    font-family: 'Noto Sans Devanagari', 'Noto Serif Devanagari', sans-serif;
+    font-size: 15px;
+    line-height: 1.8;
+    padding: 12px;
+    margin: 0;
+    background: #FAFBFC;
+    color: #1a1a2e;
+    -webkit-text-size-adjust: 100%;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+td {
+    padding: 4px 8px;
+    vertical-align: top;
+}
+
+font[color="blue"], font[color="#306EFF"] {
+    color: #1565C0 !important;
+}
+
+font[color="red"], font[color="#8C001A"] {
+    color: #C62828 !important;
+}
+
+font[size="5"], font[size="6"] {
+    font-size: 1.2rem !important;
+}
+
+font[size="4"] {
+    font-size: 1rem !important;
+}
+
+a {
+    color: #1565C0;
+    text-decoration: none;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    min-width: 32px;
+    min-height: 32px;
+    line-height: 32px;
+    text-align: center;
+}
+
+a:hover, a:active {
+    background: rgba(21, 101, 192, 0.1);
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #E0E4E8;
+    margin: 12px 0;
+}
+
+p {
+    margin-bottom: 8px;
+}
+
+/* Mobile-specific */
+@media (max-width: 768px) {
+    body {
+        font-size: 14px;
+        padding: 8px;
+    }
+
+    font[size="5"], font[size="6"] {
+        font-size: 1.05rem !important;
+    }
+
+    a {
+        min-width: 44px;
+        min-height: 44px;
+        line-height: 44px;
+    }
+}
